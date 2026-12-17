@@ -35,6 +35,11 @@ button,select{font:inherit}
 #stage.fullscreen .controls{opacity:.14}
 #stage.fullscreen .controls:active,#stage.fullscreen .controls:focus-within{opacity:1}
 #hint{position:absolute;top:calc(12px + env(safe-area-inset-top));left:10px;right:10px;font-size:11px;color:#ffffff88;letter-spacing:.04em}
+/* 응원 모드: 글자를 화면에 꽉 차게 (크기는 script 의 fit() 이 계산) */
+#stage.big{gap:2vh;padding:10px 3vw calc(10px + env(safe-area-inset-bottom))}
+#stage.big .kicker,#stage.big .hearts{display:none}
+#stage.big #mainText{width:94vw;max-width:none;line-height:1.08;letter-spacing:-.04em;overflow-wrap:normal;word-break:keep-all}
+#stage.big #subText{line-height:1.1;word-break:keep-all}
 @media(prefers-reduced-motion:reduce){#mainText,.star{animation:none}}
 </style>
 </head>
@@ -106,12 +111,29 @@ function apply(){
    mainText.style.background='none';mainText.style.webkitBackgroundClip='border-box';mainText.style.color='#fff';
    mainText.style.textShadow=`0 0 5px #fff,0 0 12px ${a},0 0 28px ${a},0 0 54px ${a}`;
  }
+ fit();
 }
+// 응원 모드에서 메인 글자를 화면 폭·높이에 맞춰 가장 크게 (단어 중간에서는 줄을 바꾸지 않음)
+function fit(){
+ if(!stage.classList.contains('big')){mainText.style.fontSize='';subText.style.fontSize='';return;}
+ const H=stage.clientHeight;let lo=24,hi=Math.max(stage.clientWidth,H);
+ const set=m=>{mainText.style.fontSize=m+'px';subText.style.fontSize=Math.max(18,m*.36)+'px';};
+ for(let i=0;i<20;i++){const m=(lo+hi)/2;set(m);
+  const ok=mainText.scrollWidth<=mainText.clientWidth+1&&mainText.offsetHeight+subText.offsetHeight<=H*.86;
+  if(ok)lo=m;else hi=m;}
+ set(Math.floor(lo));
+}
+let fitQueued=false;
+function queueFit(){if(fitQueued)return;fitQueued=true;requestAnimationFrame(()=>{fitQueued=false;fit();});}
+window.addEventListener('resize',queueFit);
+window.addEventListener('orientationchange',()=>setTimeout(fit,300));
+document.fonts&&document.fonts.ready.then(fit);
 [message,color,speed].forEach(el=>el.addEventListener('change',apply));
 document.getElementById('start').addEventListener('click',async()=>{
  apply();
  try{if(!document.fullscreenElement){await stage.requestFullscreen?.();}}catch(e){}
- stage.classList.add('fullscreen');
+ stage.classList.add('fullscreen','big');
+ setTimeout(fit,350); // 전체 화면 전환이 끝난 뒤 다시 맞춤
  try{if('wakeLock'in navigator){window.wakeLockHandle=await navigator.wakeLock.request('screen');}}catch(e){}
  document.getElementById('hint').textContent='새벽 트라이걸즈를 함께 응원해요!';
 });
@@ -124,7 +146,12 @@ stage.addEventListener('click',()=>{
  const controls=document.getElementById('controls');
  if(controls.style.display==='none')controls.style.display='flex';
 });
-document.addEventListener('fullscreenchange',()=>stage.classList.toggle('fullscreen',!!document.fullscreenElement));
+document.addEventListener('fullscreenchange',()=>{
+ const on=!!document.fullscreenElement;
+ stage.classList.toggle('fullscreen',on);
+ if(!on)stage.classList.remove('big'); // 안드로이드에서 전체 화면을 나가면 보통 크기로
+ setTimeout(fit,200);
+});
 document.addEventListener('visibilitychange',async()=>{
  if(document.visibilityState==='visible'&&'wakeLock'in navigator&&document.fullscreenElement){
   try{window.wakeLockHandle=await navigator.wakeLock.request('screen')}catch(e){}
