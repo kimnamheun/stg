@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>새벽 트라이걸즈 응원 LED</title>
+<style>
+:root{--bg:#050505;--fg:#fff;--accent:#ff2f92;--accent2:#ffe600;--speed:1.5s}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#050505;color:#fff;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+body{min-height:100dvh;overflow:hidden}
+button,select{font:inherit}
+#stage{position:relative;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,28px);padding:24px 18px calc(24px + env(safe-area-inset-bottom));text-align:center;background:radial-gradient(ellipse at center,#241020 0%,#090609 58%,#000 100%);isolation:isolate}
+#stage::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.34;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.045) 6px 7px);pointer-events:none}
+#stars{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.star{position:absolute;color:var(--accent2);font-size:clamp(14px,4vw,30px);text-shadow:0 0 10px currentColor,0 0 22px currentColor;animation:twinkle 1.8s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.25;transform:scale(.75)}to{opacity:1;transform:scale(1.18)}}
+.kicker{font-weight:800;letter-spacing:.22em;font-size:clamp(12px,3.4vw,18px);color:#fff;text-shadow:0 0 8px var(--accent),0 0 18px var(--accent)}
+#mainText{font-weight:1000;line-height:1.2;letter-spacing:-.055em;font-size:clamp(34px,10vw,76px);max-width:100%;overflow-wrap:anywhere;color:var(--fg);text-shadow:0 0 5px #fff,0 0 12px var(--accent),0 0 28px var(--accent),0 0 54px var(--accent);animation:blink var(--speed) ease-in-out infinite}
+#subText{font-size:clamp(19px,5.6vw,34px);font-weight:900;letter-spacing:.02em;color:var(--accent2);text-shadow:0 0 8px var(--accent2),0 0 22px var(--accent2)}
+.hearts{font-size:clamp(22px,6vw,38px);letter-spacing:.22em;color:var(--accent);text-shadow:0 0 12px currentColor,0 0 28px currentColor}
+@keyframes blink{0%,100%{opacity:1;filter:brightness(1.18)}50%{opacity:.48;filter:brightness(.78)}}
+#stage.slow #mainText{animation-duration:2.8s}
+#stage.steady #mainText{animation:none;opacity:1}
+#stage.fast #mainText{animation-duration:.95s}
+.controls{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;flex-wrap:wrap;transition:opacity .25s}
+.controls button,.controls select{border:1px solid #ffffff55;border-radius:999px;background:#111d;color:#fff;padding:10px 14px;font-size:13px;font-weight:700;backdrop-filter:blur(8px)}
+.controls button:active{transform:scale(.97)}
+.controls .primary{background:#fff;color:#111;border-color:#fff}
+#stage.fullscreen .controls{opacity:.14}
+#stage.fullscreen .controls:active,#stage.fullscreen .controls:focus-within{opacity:1}
+#hint{position:absolute;top:calc(12px + env(safe-area-inset-top));left:10px;right:10px;font-size:11px;color:#ffffff88;letter-spacing:.04em}
+@media(prefers-reduced-motion:reduce){#mainText,.star{animation:none}}
+</style>
+</head>
+<body>
+<main id="stage" class="slow">
+  <div id="hint">새벽 트라이걸즈 · 응원 LED</div>
+  <div id="stars" aria-hidden="true">
+    <span class="star" style="left:9%;top:20%;animation-delay:.1s">★</span>
+    <span class="star" style="right:10%;top:27%;animation-delay:.7s">✦</span>
+    <span class="star" style="left:16%;bottom:25%;animation-delay:1s">✧</span>
+    <span class="star" style="right:15%;bottom:20%;animation-delay:.4s">★</span>
+    <span class="star" style="left:48%;top:12%;animation-delay:1.3s">✦</span>
+  </div>
+  <div class="kicker">✦ DAWN TRI GIRLS ✦</div>
+  <div id="mainText">새벽 트라이걸즈</div>
+  <div id="subText">최고예요!</div>
+  <div class="hearts">♥　★　♥　★　♥</div>
+  <div class="controls" id="controls">
+    <select id="message" aria-label="응원 문구">
+      <option value="새벽 트라이걸즈|최고예요!">새벽 트라이걸즈 · 최고예요!</option>
+      <option value="사랑해요!|새벽 트라이걸즈">사랑해요! · 새벽 트라이걸즈</option>
+      <option value="오늘의 주인공|새벽 트라이걸즈">오늘의 주인공 · 새벽 트라이걸즈</option>
+      <option value="하나님 땡큐!|메리 크리스마스">하나님 땡큐! · 메리 크리스마스</option>
+    </select>
+    <select id="color" aria-label="응원 색상">
+      <option value="pink">핑크 LED</option>
+      <option value="purple">퍼플 LED</option>
+      <option value="gold">골드 LED</option>
+      <option value="blue">블루 LED</option>
+      <option value="rainbow">레인보우 LED</option>
+    </select>
+    <select id="speed" aria-label="점멸 속도">
+      <option value="slow">천천히</option>
+      <option value="steady">계속 켜기</option>
+      <option value="fast">빠르게</option>
+    </select>
+    <button class="primary" id="start">응원 시작 / 전체 화면</button>
+    <button id="hide">화면 버튼 숨기기</button>
+  </div>
+</main>
+<script>
+const stage=document.getElementById('stage');
+const mainText=document.getElementById('mainText');
+const subText=document.getElementById('subText');
+const message=document.getElementById('message');
+const color=document.getElementById('color');
+const speed=document.getElementById('speed');
+const palettes={
+ pink:['#ff2f92','#ffe600','#25091b'],
+ purple:['#bd75ff','#72e8ff','#170c2a'],
+ gold:['#ffd447','#fff3ad','#261b05'],
+ blue:['#35c9ff','#ffffff','#061a2b']
+};
+function apply(){
+ const [a,b,bg]=palettes[color.value]||palettes.pink;
+ stage.style.setProperty('--accent',a);
+ stage.style.setProperty('--accent2',b);
+ stage.style.background=color.value==='rainbow'
+  ?'linear-gradient(135deg,#24102b,#10243b,#2b1420,#172c24)'
+  :`radial-gradient(ellipse at center,${bg} 0%,#090609 58%,#000 100%)`;
+ const [one,two]=message.value.split('|');
+ mainText.textContent=one;subText.textContent=two;
+ stage.classList.remove('slow','steady','fast');stage.classList.add(speed.value);
+ if(color.value==='rainbow'){
+   mainText.style.background='linear-gradient(90deg,#ff4e9b,#ffe45c,#61e6ff,#c68bff)';
+   mainText.style.webkitBackgroundClip='text';mainText.style.backgroundClip='text';mainText.style.color='transparent';
+   mainText.style.textShadow='0 0 18px #ff4e9b,0 0 32px #61e6ff';
+ }else{
+   mainText.style.background='none';mainText.style.webkitBackgroundClip='border-box';mainText.style.color='#fff';
+   mainText.style.textShadow=`0 0 5px #fff,0 0 12px ${a},0 0 28px ${a},0 0 54px ${a}`;
+ }
+}
+[message,color,speed].forEach(el=>el.addEventListener('change',apply));
+document.getElementById('start').addEventListener('click',async()=>{
+ apply();
+ try{if(!document.fullscreenElement){await stage.requestFullscreen?.();}}catch(e){}
+ stage.classList.add('fullscreen');
+ try{if('wakeLock'in navigator){window.wakeLockHandle=await navigator.wakeLock.request('screen');}}catch(e){}
+ document.getElementById('hint').textContent='새벽 트라이걸즈를 함께 응원해요!';
+});
+document.getElementById('hide').addEventListener('click',()=>{
+ document.getElementById('controls').style.display='none';
+ document.getElementById('hint').textContent='화면을 한 번 터치하면 설정 버튼이 다시 나타납니다';
+});
+stage.addEventListener('click',()=>{
+ const controls=document.getElementById('controls');
+ if(controls.style.display==='none')controls.style.display='flex';
+});
+document.addEventListener('fullscreenchange',()=>stage.classList.toggle('fullscreen',!!document.fullscreenElement));
+document.addEventListener('visibilitychange',async()=>{
+ if(document.visibilityState==='visible'&&'wakeLock'in navigator&&document.fullscreenElement){
+  try{window.wakeLockHandle=await navigator.wakeLock.request('screen')}catch(e){}
+ }
+});
+apply();
+</script>
+</body>
+</html>
